@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-
 DEFAULT_PORT = 9440
 DEFAULT_API_VERSION = "v4.0"
 
@@ -40,7 +39,7 @@ class NutanixConfig:
         }
 
     @classmethod
-    def from_env(cls) -> "NutanixConfig":
+    def from_env(cls) -> NutanixConfig:
         host = os.getenv("NUTANIX_HOST") or os.getenv("PRISM_CENTRAL_HOST")
         if not host:
             raise ValueError(
@@ -52,7 +51,9 @@ class NutanixConfig:
         api_key = os.getenv("NUTANIX_API_KEY")
 
         if api_key and (username or password):
-            raise ValueError("Set either NUTANIX_API_KEY or username/password credentials, not both.")
+            raise ValueError(
+                "Set either NUTANIX_API_KEY or username/password credentials, not both."
+            )
         if not api_key and not (username and password):
             raise ValueError(
                 "Set NUTANIX_API_KEY, or both NUTANIX_USERNAME and NUTANIX_PASSWORD."

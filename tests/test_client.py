@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import base64
 import asyncio
+import base64
 
 import httpx
 import pytest
@@ -12,7 +12,8 @@ from nutanix_aos_mcp.config import NutanixConfig
 
 def test_api_path_rejects_absolute_urls() -> None:
     config = NutanixConfig(host="pc.example.com", api_key="key")
-    client = NutanixClient(config, transport=httpx.MockTransport(lambda _request: httpx.Response(200)))
+    transport = httpx.MockTransport(lambda _request: httpx.Response(200))
+    client = NutanixClient(config, transport=transport)
 
     try:
         with pytest.raises(ValueError, match="must be relative"):
@@ -50,11 +51,11 @@ async def test_list_clusters_builds_v4_path_and_query() -> None:
     request = requests[0]
     assert request.url.path == "/api/clustermgmt/v4.0/config/clusters"
     assert dict(request.url.params) == {
-        "$limit": "25",
-        "$page": "2",
-        "$filter": "name eq 'prod'",
-        "$orderby": "name asc",
-        "$select": "extId,name",
+        "_limit": "25",
+        "_page": "2",
+        "_filter": "name eq 'prod'",
+        "_orderby": "name asc",
+        "_select": "extId,name",
     }
     expected_basic = base64.b64encode(b"admin:secret").decode()
     assert request.headers["authorization"] == f"Basic {expected_basic}"
@@ -66,7 +67,11 @@ async def test_generic_request_supports_api_key_custom_version_and_headers() -> 
 
     async def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        return httpx.Response(202, json={"accepted": True}, headers={"content-type": "application/json"})
+        return httpx.Response(
+            202,
+            json={"accepted": True},
+            headers={"content-type": "application/json"},
+        )
 
     transport = httpx.MockTransport(handler)
     config = NutanixConfig(host="https://pc.example.com:9440", api_key="key")
@@ -115,7 +120,8 @@ async def test_api_errors_include_response_message() -> None:
 @pytest.mark.asyncio
 async def test_rejects_external_id_path_separator() -> None:
     config = NutanixConfig(host="pc.example.com", api_key="key")
-    client = NutanixClient(config, transport=httpx.MockTransport(lambda _request: httpx.Response(200)))
+    transport = httpx.MockTransport(lambda _request: httpx.Response(200))
+    client = NutanixClient(config, transport=transport)
 
     try:
         with pytest.raises(ValueError, match="path separators"):
